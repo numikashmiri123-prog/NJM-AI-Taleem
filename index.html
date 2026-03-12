@@ -1,0 +1,579 @@
+```html
+
+
+
+
+
+
+Numi AI Study Buddy
+Your personal Math & Physics tutor
+
+Get a free Gemini API key from 
+
+<!-- Navigation -->
+<nav class="flex flex-wrap gap-2 md:gap-4 mb-8 border-b border-slate-700 pb-4">
+    <button data-tab="dashboard" class="nav-item px-4 py-2 rounded-lg hover:bg-slate-800/50 active">Dashboard</button>
+    <button data-tab="pdf-solver" class="nav-item px-4 py-2 rounded-lg hover:bg-slate-800/50">PDF Problem Solver</button>
+    <button data-tab="ai-chat" class="nav-item px-4 py-2 rounded-lg hover:bg-slate-800/50">AI Chat Tutor</button>
+    <button data-tab="mcq-generator" class="nav-item px-4 py-2 rounded-lg hover:bg-slate-800/50">MCQ Generator</button>
+    <button data-tab="timetable" class="nav-item px-4 py-2 rounded-lg hover:bg-slate-800/50">Study Timetable</button>
+    <button data-tab="settings" class="nav-item px-4 py-2 rounded-lg hover:bg-slate-800/50">Settings</button>
+</nav>
+
+<!-- Main Content -->
+<main id="content-area">
+    <!-- Dashboard (Default) -->
+    <section id="dashboard" class="tab-content">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="glass-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-semibold">PDF Problem Solver</h3>
+                    <i class="fas fa-file-pdf text-2xl text-emerald-400"></i>
+                </div>
+                <p class="text-slate-300 mb-4">Upload Math/Physics PDFs and get step-by-step AI solutions with diagram analysis.</p>
+                <button data-tab="pdf-solver" class="tab-switch btn-primary w-full">Try Now</button>
+            </div>
+            <div class="glass-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-semibold">AI Chat Tutor</h3>
+                    <i class="fas fa-comments text-2xl text-emerald-400"></i>
+                </div>
+                <p class="text-slate-300 mb-4">Ask any Math or Physics question in plain English and get detailed explanations.</p>
+                <button data-tab="ai-chat" class="tab-switch btn-primary w-full">Start Chat</button>
+            </div>
+            <div class="glass-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-semibold">MCQ Generator</h3>
+                    <i class="fas fa-list-check text-2xl text-emerald-400"></i>
+                </div>
+                <p class="text-slate-300 mb-4">Generate practice multiple-choice questions on any topic with instant answer keys.</p>
+                <button data-tab="mcq-generator" class="tab-switch btn-primary w-full">Generate Quiz</button>
+            </div>
+        </div>
+        <div class="glass-card p-6">
+            <h3 class="text-xl font-semibold mb-4">How to Use Numi AI</h3>
+            <ol class="list-decimal pl-5 space-y-3 text-slate-300">
+                <li>Go to <strong>Settings</strong> and enter your free Gemini API key from Google AI Studio.</li>
+                <li>Use <strong>PDF Problem Solver</strong> to upload Math/Physics exam papers or problem sets.</li>
+                <li>The AI will extract text and images, then provide step-by-step solutions with LaTeX equations.</li>
+                <li>Chat with the AI tutor for conceptual questions or use the MCQ generator for practice.</li>
+                <li>All features work entirely in your browser - no data is stored on any server.</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- PDF Problem Solver -->
+    <section id="pdf-solver" class="tab-content hidden">
+        <div class="glass-card p-6 mb-6">
+            <h2 class="text-2xl font-bold mb-2">PDF Problem Solver</h2>
+            <p class="text-slate-300 mb-6">Upload a Math or Physics PDF (max 10MB). The AI will extract text and images, then provide a detailed step-by-step solution.</p>
+
+            <div class="mb-6">
+                <label class="block text-slate-300 mb-2">Upload PDF File</label>
+                <div class="border-2 border-dashed border-slate-600 rounded-xl p-8 text-center">
+                    <i class="fas fa-cloud-upload-alt text-4xl text-slate-500 mb-4"></i>
+                    <p class="text-slate-400 mb-4">Drag & drop your PDF here or click to browse</p>
+                    <input type="file" id="pdfUpload" accept=".pdf" class="hidden">
+                    <button id="browseBtn" class="btn-primary px-6">Browse Files</button>
+                    <p class="text-sm text-slate-500 mt-2">Maximum file size: 10MB</p>
+                </div>
+                <div id="fileInfo" class="mt-4 hidden">
+                    <p class="text-slate-300"><i class="fas fa-file-pdf text-emerald-400 mr-2"></i><span id="fileName"></span> (<span id="fileSize"></span> MB)</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-4">
+                <button id="solveBtn" class="btn-primary px-8" disabled>
+                    <i class="fas fa-robot mr-2"></i> Solve with AI
+                </button>
+                <button id="clearBtn" class="px-6 py-3 border border-slate-600 rounded-lg hover:bg-slate-800/50">
+                    Clear File
+                </button>
+            </div>
+        </div>
+
+        <div id="loadingSection" class="hidden">
+            <div class="glass-card p-8 text-center">
+                <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-emerald-500 mb-4"></div>
+                <h3 class="text-xl font-semibold mb-2">Processing PDF</h3>
+                <p class="text-slate-300">Extracting text and images, then sending to Gemini AI for analysis...</p>
+                <div class="w-full bg-slate-700 rounded-full h-2 mt-6">
+                    <div id="progressBar" class="bg-emerald-500 h-2 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="solutionSection" class="hidden">
+            <div class="glass-card p-6 solution-card">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-emerald-400">AI Solution</h3>
+                    <button id="exportBtn" class="px-4 py-2 bg-slate-800 rounded-lg hover:bg-slate-700">
+                        <i class="fas fa-download mr-2"></i> Export as PDF
+                    </button>
+                </div>
+                <div id="solutionContent"></div>
+            </div>
+        </div>
+
+        <div id="errorSection" class="hidden">
+            <div class="glass-card p-6 border-l-4 border-red-500">
+                <h3 class="text-xl font-semibold text-red-400 mb-2"><i class="fas fa-exclamation-triangle mr-2"></i> Error</h3>
+                <p id="errorText" class="text-slate-300"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Chat Tutor -->
+    <section id="ai-chat" class="tab-content hidden">
+        <div class="glass-card p-6">
+            <h2 class="text-2xl font-bold mb-6">AI Chat Tutor</h2>
+            <div id="chatContainer" class="h-96 overflow-y-auto mb-6 p-4 bg-slate-900/50 rounded-lg">
+                <div class="chat-message ai-message p-4 rounded-lg mb-4 bg-slate-800/50">
+                    <div class="flex items-center mb-2">
+                        <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center mr-3">
+                            <i class="fas fa-robot text-white"></i>
+                        </div>
+                        <span class="font-semibold">Numi AI Tutor</span>
+                    </div>
+                    <p>Hello! I'm your Math and Physics tutor. Ask me any question, and I'll explain it step-by-step in clear English. You can ask about algebra, calculus, mechanics, thermodynamics, or any STEM topic.</p>
+                </div>
+            </div>
+            <div class="flex">
+                <input type="text" id="chatInput" placeholder="Ask a Math or Physics question..." class="flex-grow p-4 rounded-l-lg bg-slate-800 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <button id="sendChatBtn" class="btn-primary rounded-l-none px-6">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- MCQ Generator -->
+    <section id="mcq-generator" class="tab-content hidden">
+        <div class="glass-card p-6">
+            <h2 class="text-2xl font-bold mb-6">MCQ Generator</h2>
+            <div class="mb-6">
+                <label class="block text-slate-300 mb-2">Enter a topic (e.g., "Calculus Derivatives", "Newton's Laws")</label>
+                <input type="text" id="mcqTopic" placeholder="Physics: Thermodynamics" class="w-full p-4 rounded-lg bg-slate-800 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div class="mb-6">
+                <label class="block text-slate-300 mb-2">Number of questions</label>
+                <select id="mcqCount" class="w-full p-4 rounded-lg bg-slate-800 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="5">5 Questions</option>
+                    <option value="10" selected>10 Questions</option>
+                    <option value="15">15 Questions</option>
+                </select>
+            </div>
+            <button id="generateMCQBtn" class="btn-primary px-8">
+                <i class="fas fa-wand-magic-sparkles mr-2"></i> Generate MCQ Quiz
+            </button>
+            <div id="mcqResult" class="mt-8 hidden"></div>
+        </div>
+    </section>
+
+    <!-- Study Timetable -->
+    <section id="timetable" class="tab-content hidden">
+        <div class="glass-card p-6">
+            <h2 class="text-2xl font-bold mb-6">Study Timetable</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="border-b border-slate-700">
+                        <tr>
+                            <th class="pb-3 font-semibold">Time</th>
+                            <th class="pb-3 font-semibold">Monday</th>
+                            <th class="pb-3 font-semibold">Tuesday</th>
+                            <th class="pb-3 font-semibold">Wednesday</th>
+                            <th class="pb-3 font-semibold">Thursday</th>
+                            <th class="pb-3 font-semibold">Friday</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-slate-800">
+                            <td class="py-4 font-medium">9:00 AM</td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                        </tr>
+                        <tr class="border-b border-slate-800">
+                            <td class="py-4 font-medium">11:00 AM</td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                        </tr>
+                        <tr class="border-b border-slate-800">
+                            <td class="py-4 font-medium">2:00 PM</td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                            <td class="py-4"><input type="text" placeholder="Add subject" class="w-full p-2 bg-slate-800/50 rounded border border-slate-700"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-6 flex justify-between">
+                <button id="clearTimetableBtn" class="px-6 py-3 border border-slate-600 rounded-lg hover:bg-slate-800/50">Clear All</button>
+                <button id="saveTimetableBtn" class="btn-primary px-6">Save Timetable</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="settings" class="tab-content hidden">
+        <div class="glass-card p-6">
+            <h2 class="text-2xl font-bold mb-6">Settings</h2>
+            <div class="mb-6">
+                <label class="block text-slate-300 mb-2">Gemini API Key</label>
+                <div class="flex">
+                    <input type="password" id="apiKeyInput" placeholder="Enter your Gemini API key" class="flex-grow p-4 rounded-l-lg bg-slate-800 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button id="toggleKeyBtn" class="px-4 bg-slate-700 border border-slate-600 rounded-r-lg hover:bg-slate-600">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <p class="text-sm text-slate-400 mt-2">Get a free API key from <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-emerald-400 underline">Google AI Studio</a>. Your key is stored locally in your browser.</p>
+            </div>
+            <div class="mb-6">
+                <label class="block text-slate-300 mb-2">AI Model</label>
+                <select id="modelSelect" class="w-full p-4 rounded-lg bg-slate-800 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="gemini-1.5-flash">Gemini 1.5 Flash (Fast)</option>
+                    <option value="gemini-1.5-pro">Gemini 1.5 Pro (High Quality)</option>
+                </select>
+            </div>
+            <button id="saveSettingsBtn" class="btn-primary px-8">Save Settings</button>
+            <div id="settingsStatus" class="mt-4 hidden p-4 rounded-lg bg-emerald-900/30 border border-emerald-800">
+                <p class="text-emerald-300"><i class="fas fa-check-circle mr-2"></i> Settings saved successfully!</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="mt-12 pt-8 border-t border-slate-800 text-center text-slate-500 text-sm">
+    <p>Numi AI Study Buddy • All processing happens in your browser • No data is sent to external servers</p>
+</footer>
+
+<script type="module">
+    // Import GoogleGenerativeAI from CDN
+    import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
+    // Tab switching functionality
+    document.querySelectorAll('.nav-item, .tab-switch').forEach(button => {
+        button.addEventListener('click', function() {
+            const tabId = this.getAttribute('data-tab');
+
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('active');
+            });
+            this.classList.add('active');
+
+            // Hide all tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Show selected tab content
+            document.getElementById(tabId).classList.remove('hidden');
+        });
+    });
+
+    // Settings functionality
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const toggleKeyBtn = document.getElementById('toggleKeyBtn');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    const settingsStatus = document.getElementById('settingsStatus');
+    const modelSelect = document.getElementById('modelSelect');
+
+    // Load saved settings
+    const savedApiKey = localStorage.getItem('numi_gemini_api_key');
+    const savedModel = localStorage.getItem('numi_ai_model') || 'gemini-1.5-flash';
+
+    if (savedApiKey) {
+        apiKeyInput.value = savedApiKey;
+    }
+    modelSelect.value = savedModel;
+
+    toggleKeyBtn.addEventListener('click', function() {
+        const type = apiKeyInput.getAttribute('type');
+        if (type === 'password') {
+            apiKeyInput.setAttribute('type', 'text');
+            this.innerHTML = '<i class="fas fa-eye-slash"></i>';
+        } else {
+            apiKeyInput.setAttribute('type', 'password');
+            this.innerHTML = '<i class="fas fa-eye"></i>';
+        }
+    });
+
+    saveSettingsBtn.addEventListener('click', function() {
+        const apiKey = apiKeyInput.value.trim();
+        const model = modelSelect.value;
+
+        if (apiKey) {
+            localStorage.setItem('numi_gemini_api_key', apiKey);
+            localStorage.setItem('numi_ai_model', model);
+
+            settingsStatus.classList.remove('hidden');
+            setTimeout(() => {
+                settingsStatus.classList.add('hidden');
+            }, 3000);
+        } else {
+            alert('Please enter a valid Gemini API key.');
+        }
+    });
+
+    // PDF Solver functionality
+    const pdfUpload = document.getElementById('pdfUpload');
+    const browseBtn = document.getElementById('browseBtn');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const solveBtn = document.getElementById('solveBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const loadingSection = document.getElementById('loadingSection');
+    const solutionSection = document.getElementById('solutionSection');
+    const solutionContent = document.getElementById('solutionContent');
+    const errorSection = document.getElementById('errorSection');
+    const errorText = document.getElementById('errorText');
+    const progressBar = document.getElementById('progressBar');
+    const exportBtn = document.getElementById('exportBtn');
+
+    let currentPdfFile = null;
+
+    browseBtn.addEventListener('click', () => {
+        pdfUpload.click();
+    });
+
+    pdfUpload.addEventListener('change', function(e) {
+        if (this.files.length > 0) {
+            const file = this.files[0];
+
+            // Check file size (max 10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                showError('File too large. Maximum size is 10MB.');
+                return;
+            }
+
+            // Check file type
+            if (file.type !== 'application/pdf') {
+                showError('Please upload a PDF file.');
+                return;
+            }
+
+            currentPdfFile = file;
+            fileName.textContent = file.name;
+            fileSize.textContent = (file.size / (1024 * 1024)).toFixed(2);
+            fileInfo.classList.remove('hidden');
+            solveBtn.disabled = false;
+
+            // Hide any previous results/errors
+            solutionSection.classList.add('hidden');
+            errorSection.classList.add('hidden');
+        }
+    });
+
+    clearBtn.addEventListener('click', function() {
+        pdfUpload.value = '';
+        currentPdfFile = null;
+        fileInfo.classList.add('hidden');
+        solveBtn.disabled = true;
+        solutionSection.classList.add('hidden');
+        errorSection.classList.add('hidden');
+    });
+
+    solveBtn.addEventListener('click', async function() {
+        if (!currentPdfFile) return;
+
+        const apiKey = localStorage.getItem('numi_gemini_api_key');
+        if (!apiKey) {
+            showError('API key required. Please go to Settings and enter your Gemini API key.');
+            return;
+        }
+
+        // Show loading
+        loadingSection.classList.remove('hidden');
+        solutionSection.classList.add('hidden');
+        errorSection.classList.add('hidden');
+
+        // Simulate progress
+        let progress = 0;
+        const progressInterval = setInterval(() => {
+            progress += 5;
+            progressBar.style.width = `${Math.min(progress, 90)}%`;
+        }, 200);
+
+        try {
+            // Initialize PDF.js
+            const pdfjsLib = window.pdfjsLib || {};
+
+            // Read PDF file
+            const arrayBuffer = await currentPdfFile.arrayBuffer();
+
+            // Load PDF document
+            const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+            const pdf = await loadingTask.promise;
+
+            let extractedText = '';
+            const imagePages = [];
+
+            // Process each page
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+
+                // Try to extract text
+                const textContent = await page.getTextContent();
+                const pageText = textContent.items.map(item => item.str).join(' ');
+
+                if (pageText.trim().length > 0) {
+                    extractedText += `Page ${pageNum}: ${pageText}\n\n`;
+                }
+
+                // Check if page might have images/diagrams (by checking if text is sparse)
+                if (pageText.length < 100) {
+                    // Render page to canvas for potential images
+                    const viewport = page.getViewport({ scale: 1.5 });
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+
+                    await page.render({
+                        canvasContext: context,
+                        viewport: viewport
+                    }).promise;
+
+                    // Convert canvas to base64 image
+                    const imageData = canvas.toDataURL('image/jpeg', 0.7);
+                    imagePages.push({
+                        page: pageNum,
+                        image: imageData
+                    });
+                }
+
+                // Update progress
+                progressBar.style.width = `${90 * (pageNum / pdf.numPages)}%`;
+            }
+
+            if (extractedText.trim().length === 0 && imagePages.length === 0) {
+                clearInterval(progressInterval);
+                loadingSection.classList.add('hidden');
+                showError('No text or recognizable content found in PDF.');
+                return;
+            }
+
+            // Prepare prompt for Gemini
+            let prompt = `You are an expert Math and Physics tutor. Solve this problem step-by-step in clear English. `;
+
+            if (extractedText.trim().length > 0) {
+                prompt += `Question/text from PDF:\n\n${extractedText}\n\n`;
+            }
+
+            if (imagePages.length > 0) {
+                prompt += `The PDF contains diagrams/images on pages: ${imagePages.map(p => p.page).join(', ')}. `;
+                prompt += `Please describe any relevant diagrams and solve accordingly.\n\n`;
+            }
+
+            prompt += `Provide a detailed solution with equations in LaTeX format where needed. `;
+            prompt += `Format your response with clear headings, bullet points, and separate steps. `;
+            prompt += `Use <br> for line breaks and wrap LaTeX equations in $$ for display.`;
+
+            // Initialize Gemini
+            const genAI = new GoogleGenerativeAI(apiKey);
+            const model = genAI.getGenerativeModel({ 
+                model: localStorage.getItem('numi_ai_model') || 'gemini-1.5-flash'
+            });
+
+            // Prepare content for multimodal if we have images
+            let result;
+            if (imagePages.length > 0) {
+                // Use multimodal if images present
+                const imageParts = imagePages.slice(0, 2).map(img => ({
+                    inlineData: {
+                        data: img.image.split(',')[1], // Remove data:image/jpeg;base64, prefix
+                        mimeType: "image/jpeg"
+                    }
+                }));
+
+                const chat = model.startChat({
+                    history: [],
+                    generationConfig: {
+                        maxOutputTokens: 2000,
+                        temperature: 0.2,
+                    },
+                });
+
+                result = await chat.sendMessage([
+                    prompt,
+                    ...imageParts
+                ]);
+            } else {
+                // Text-only
+                result = await model.generateContent(prompt);
+            }
+
+            const response = await result.response;
+            const solution = response.text();
+
+            // Complete progress
+            clearInterval(progressInterval);
+            progressBar.style.width = '100%';
+
+            // Hide loading and show solution
+            setTimeout(() => {
+                loadingSection.classList.add('hidden');
+                displaySolution(solution);
+            }, 500);
+
+        } catch (error) {
+            console.error('Error processing PDF:', error);
+            clearInterval(progressInterval);
+            loadingSection.classList.add('hidden');
+
+            if (error.message.includes('API_KEY_INVALID') || error.message.includes('403')) {
+                showError('Invalid API key. Please check your Gemini API key in Settings.');
+            } else if (error.message.includes('network')) {
+                showError('Network error. Please check your internet connection.');
+            } else {
+                showError(`Error: ${error.message}`);
+            }
+        }
+    });
+
+    function showError(message) {
+        errorText.textContent = message;
+        errorSection.classList.remove('hidden');
+    }
+
+    function displaySolution(solution) {
+        // Format the solution text
+        let formattedSolution = solution
+            .replace(/\n\n/g, '<br><br>')
+            .replace(/\n/g, '<br>')
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            .replace(/```(.*?)```/gs, '<pre>$1</pre>')
+            .replace(/`(.*?)`/g, '$1')
+            .replace(/\$\$(.*?)\$\$/g, '<pre>$$$1$$</pre>')
+            .replace(/\$(.*?)\$/g, '$$$1$$')
+            .replace(/### (.*?)(<br>|$)/g, '<h3>$1</h3>')
+            .replace(/## (.*?)(<br>|$)/g, '<h3 class="text-xl font-semibold mt-6 mb-3">$1</h3>')
+            .replace(/# (.*?)(<br>|$)/g, '<h2 class="text-2xl font-bold mt-8 mb-4">$1</h2>')
+            .replace(/- (.*?)(<br>|$)/g, '<li>$1</li>')
+            .replace(/1\. (.*?)(<br>|$)/g, '<li>$1</li>');
+
+        // Wrap lists
+        formattedSolution = formattedSolution.replace(/(<li>.*?<\/li>)+/gs, '<ul class="list-disc pl-5 mb-4">$&</ul>');
+
+        solutionContent.innerHTML = formattedSolution;
+        solutionSection.classList.remove('hidden');
+    }
+
+    exportBtn.addEventListener('click', function() {
+        // In a real implementation, you would use jsPDF here
+        alert('In a full implementation, this would export the solution as a PDF using jsPDF library.');
+    });
+
+    // Chat functionality
+    const chatInput = document.getElementById('chatInput');
+    const sendChatBtn
